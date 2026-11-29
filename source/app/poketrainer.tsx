@@ -9,6 +9,7 @@ import {apiRoot,pairingLink} from '../lib/app-runtime.mjs';
 import {defaults} from './mobile-types';
 import type {Device,Notice,Preferences,Snapshot} from './mobile-types';
 import './mobile-dashboard.css';
+import {blockAppZoom} from '../lib/mobile-display.mjs';
 
 export type Reply={id:string,ok:boolean,detail:string,data?:{quote?:any,accountId?:number,state?:string,orderId?:string}};
 type Pending={resolve:(value:Reply)=>void,reject:(error:Error)=>void,timer:ReturnType<typeof setTimeout>};
@@ -18,12 +19,13 @@ async function api(path:string,data?:unknown,device?:Device){
 }
 function loadPreferences():Preferences{try{const saved=JSON.parse(localStorage.getItem('poketrainer:mobile-preferences')||'{}');return Object.fromEntries(Object.entries(defaults).map(([key,value])=>[key,typeof saved[key]==='boolean'?saved[key]:value])) as Preferences}catch{return defaults}}
 export default function PokeTrainer(){
+ useEffect(()=>blockAppZoom(document,window),[]);
  const [device,setDevice]=useState<Device|null>(null),[ready,setReady]=useState(false),[invite,setInvite]=useState<any>(null),[code,setCode]=useState(''),[snapshot,setSnapshot]=useState<Snapshot|null>(null),[approved,setApproved]=useState(false),[online,setOnline]=useState(false),[error,setError]=useState(''),[info,setInfo]=useState(''),[pairing,setPairing]=useState(false),[confirming,setConfirming]=useState(false),[standalone,setStandalone]=useState(false),[installStep,setInstallStep]=useState<'idle'|'accepted'|'dismissed'|'manual'>('idle'),[preferences,setPreferences]=useState<Preferences>(defaults),[toasts,setToasts]=useState<(Notice&{shownAt:number})[]>([]),[receivedAt,setReceivedAt]=useState(0);
  const [opening,setOpening]=useState(true),[internet,setInternet]=useState(true);
  useEffect(()=>{const timer=setTimeout(()=>setOpening(false),1600),update=()=>setInternet(navigator.onLine);update();window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{clearTimeout(timer);window.removeEventListener('online',update);window.removeEventListener('offline',update)}},[]);
  const [updateAvailable,setUpdateAvailable]=useState(false);
  useEffect(()=>{
-  const build='v2-mobile-20261129-r9';let checking=false;
+  const build='v2-mobile-20261129-r10';let checking=false;
   const check=async()=>{if(checking||!navigator.onLine)return;checking=true;try{const response=await fetch(new URL('./app-version.json',location.href),{cache:'no-store'});if(response.ok){const release=await response.json() as {build?:string};if(release.build&&release.build!==build)setUpdateAvailable(true)}}catch{}finally{checking=false}};
   const update=async()=>{if(pending.current.size||sending.current){setError('Aguarde a confirmação da compra ou ação antes de atualizar.');return}try{const registration=await navigator.serviceWorker?.getRegistration();await registration?.update()}catch{}const url=new URL(location.href);url.searchParams.set('ptupdate',String(Date.now()));location.replace(url.href)};
   const visible=()=>{if(!document.hidden)void check()};void check();window.addEventListener('pt:check-update',update);document.addEventListener('visibilitychange',visible);return()=>{window.removeEventListener('pt:check-update',update);document.removeEventListener('visibilitychange',visible)};

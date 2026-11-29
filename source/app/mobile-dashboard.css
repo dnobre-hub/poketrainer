@@ -7,3 +7,5 @@
 .pokeball-opening{background:#160f13}.opening-ball>img{position:absolute;inset:0;width:130px;height:130px;object-fit:contain}.opening-top{clip-path:polygon(0 0,100% 0,100% 50%,0 50%);animation:ball-top 1.6s ease-in-out forwards}.opening-bottom{clip-path:polygon(0 50%,100% 50%,100% 100%,0 100%);animation:ball-bottom 1.6s ease-in-out forwards}
 
 .pending-clear{padding:8px 10px;border:1px solid #b77b52;border-radius:9px;color:#ffc98c;background:#4c3025;font-size:11px;cursor:pointer}.purchase-history article{flex-wrap:wrap}.purchase-history .pending-clear{margin-left:auto}
+
+html,body,.mobile-app,.installation-page{touch-action:pan-x pan-y}.official-app-link{display:block;overflow-wrap:anywhere;color:#ffd18e;font-size:13px;margin:10px 0}

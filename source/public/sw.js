@@ -1,4 +1,4 @@
-const CACHE='PokeTrainer-pending-clear-9',asset=path=>new URL(path,self.registration.scope).href;
+const CACHE='PokeTrainer-mobile-display-10',asset=path=>new URL(path,self.registration.scope).href;
 importScripts('./push-worker.js');
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(async cache=>{await cache.addAll(['./','icon.svg','icon-192.png','manifest.webmanifest'].map(asset));const html=await(await cache.match(asset('./'))).text();const paths=[...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)].map(m=>new URL(m[1],self.registration.scope).href).filter(url=>new URL(url).origin===self.location.origin);await cache.addAll([...new Set(paths)])}));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('PokeTrainer-')&&key!==CACHE).map(key=>caches.delete(key)))),self.clients.claim()]))});
