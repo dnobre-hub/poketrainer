@@ -1,4 +1,4 @@
-const CACHE='PokeTrainer-session-push-4',asset=path=>new URL(path,self.registration.scope).href;
+const CACHE='PokeTrainer-push-feedback-5',asset=path=>new URL(path,self.registration.scope).href;
 importScripts('./push-worker.js');
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(['icon.svg','icon-192.png','manifest.webmanifest'].map(asset))));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('PokeTrainer-')&&key!==CACHE).map(key=>caches.delete(key)))),self.clients.claim()]))});

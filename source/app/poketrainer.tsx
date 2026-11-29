@@ -83,7 +83,19 @@ export default function PokeTrainer(){
   }catch(e){setPushMessage((e as Error).message||'Não foi possível ativar as notificações.')}finally{setPushBusy(false)}
  }
  async function disablePush(){if(!current.current)return;setPushBusy(true);try{await api(`device/${current.current.room}/push`,{subscription:null},current.current);const registration=await navigator.serviceWorker.ready;await (await registration.pushManager.getSubscription())?.unsubscribe();setPushEnabled(false);setPushMessage('Notificações fora do app desativadas.')}catch(e){setPushMessage((e as Error).message)}finally{setPushBusy(false)}}
- async function testPush(){setPushBusy(true);try{const r=await action('push-test');setPushMessage(r.detail)}catch(e){setPushMessage((e as Error).message)}finally{setPushBusy(false)}}
+ async function testPush(){
+  const d=current.current;if(!d||!standalone||pushBusy)return;setPushBusy(true);setPushMessage('Enviando teste ao serviço de notificações…');
+  try{
+   if(Notification.permission!=='granted')throw Error('As notificações estão bloqueadas no Android. Permita os avisos do PokeTrainer nas configurações do aparelho.');
+   const registration=await navigator.serviceWorker.ready;if(!await registration.pushManager.getSubscription()){setPushEnabled(false);throw Error('A inscrição expirou. Ative novamente as notificações neste celular.')}
+   const eventId=await hash('test:'+d.room+':'+randomToken()),account=snapshot?.accounts.find(a=>a.connected)||snapshot?.accounts[0];if(!account)throw Error('Atualize as contas antes de testar.');
+   const packet=await seal(d.key,d.room,'push:'+d.id,Date.now(),{id:eventId,accountId:account.id,nick:account.nick,title:'Teste do PokeTrainer: as notificações deste celular estão funcionando.',kind:'test',at:Date.now()});
+   const result=await api(`device/${d.room}/push-test`,{eventId,packet},d);
+   if(result.state==='sent')setPushMessage('Teste aceito pelo serviço. Confira a barra de notificações do Android. Se não aparecer, confira a permissão de avisos do PokeTrainer no aparelho.');
+   else if(result.state==='disabled'||result.state==='expired'){setPushEnabled(false);setPushMessage('A inscrição não está ativa. Toque em Ativar notificações no celular novamente.')}
+   else setPushMessage('O serviço não conseguiu enviar o teste'+(result.status?` (HTTP ${result.status})`:'')+'. Código: '+(result.reason||'reconectando')+'. Tente novamente em alguns instantes.');
+  }catch(e){setPushMessage((e as Error).message)}finally{setPushBusy(false)}
+ }
  async function pair(event:React.FormEvent){
   event.preventDefault();if(!standalone||!invite)return;setPairing(true);setError('');
   try{const d:Device={room:invite.room,id:randomId(),token:randomToken(),key:await derive(invite.seed,invite.room),sequence:0,label:/iPad|iPhone/.test(navigator.userAgent)?'iPhone / iPad':'Android / navegador'};
