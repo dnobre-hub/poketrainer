@@ -1,0 +1,12 @@
+export type Device={room:string,id:string,token:string,key:CryptoKey,sequence:number,label:string};
+export type Capture={id:string,name:string,speciesId:number|null,level:number|null,shiny:boolean,source:string,at:number};
+export type Drop={id:string,name:string,quantity:number,itemId:number|null,hunt:string|null,at:number};
+export type Stock={key:string,name:string,price:number,quantity:number|null};
+export type Pvp={connected:boolean,tierId:string|null,division:string,points:number|null,position:number|null,placement:boolean,results:{id:string,won:boolean}[],rankPending:boolean};
+export type Account={id:number,nick:string,connected:boolean,level:number,pokemon:string,speciesId:number,pokemonLevel?:number,hp?:number,maxHp?:number,progress?:{percent:number},xpH:number|null,goldH:number|null,gold:number|null,xp?:number,xpPokemon?:number,earnedGold?:number,kills?:number,shinySeen?:number,shinyCaught?:number,rareDrops?:number,status?:string,hunt?:string,region?:string,outland?:boolean,lastBattleAt?:number,elapsedMs?:number,captures?:Capture[]|null,drops?:Drop[]|null,inventory?:Stock[]|null,pvp?:Pvp|null};
+export type Notice={id:string,title:string,accountId:number,at:number,kind:string};
+export type Purchase={id:string,accountId:number,key:string,state:string,detail:string,at:number};
+export type Quote={id:string,key:string,owner:string,quantity:number,name:string,price:number,total:number,gold:number,expiresAt:number};
+export type Snapshot={version?:number,accounts:Account[],events:Notice[],orders?:Purchase[],results:{id:string,ok:boolean,detail:string,data?:{quote?:Quote,accountId?:number,state?:string,orderId?:string}}[],controller:string|null,rosterProof:string,at:number};
+export type Preferences={animations:boolean,dataSaver:boolean,shinySeen:boolean,shinyCaught:boolean,rareDrops:boolean,vibrate:boolean};
+export const defaults:Preferences={animations:true,dataSaver:false,shinySeen:true,shinyCaught:true,rareDrops:true,vibrate:false};
