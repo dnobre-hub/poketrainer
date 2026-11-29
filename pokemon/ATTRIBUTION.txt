@@ -1,0 +1,3 @@
+Pokemon sprites: https://github.com/PokeAPI/sprites
+Pokemon names and IDs: https://github.com/PokeAPI/pokeapi
+Pokemon characters are property of their respective owners.

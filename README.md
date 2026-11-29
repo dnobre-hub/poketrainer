@@ -8,6 +8,8 @@ Aplicativo instalável para Android e iPhone, com o tema do hub PokeTrainer.
 - Serviços: Market com seleção de conta e confirmação de compra; Pokédex com capturas registradas pelo hub.
 - PvP: rank, PR e últimas cinco partidas recebidas do jogo.
 - Avisos: eventos das contas e preferências por aparelho.
+- Sessão: ganhos atuais e reset individual, preservando saldo e itens do jogo.
+- Notificações: ative nas configurações do app para receber itens e shinies, com a conta identificada, mesmo com o app fechado. O PC precisa continuar ligado. No iPhone, requer iOS 16.4 ou posterior e instalação na tela inicial.
 - Configurações: animações, economia de dados, avisos e saída do celular.
 
 Instale pelo navegador e abra pelo ícone na tela inicial. Depois escaneie o QR Code do PC e confirme o pareamento dos dois lados. O computador precisa permanecer ligado e conectado.
