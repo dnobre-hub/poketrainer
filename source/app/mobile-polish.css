@@ -1,0 +1,45 @@
+@font-face{font-family:TrainerHeadings;src:url('/fonts/lilita-one.ttf') format('truetype');font-display:swap;font-style:normal;font-weight:400}
+.mobile-app{--bg:#21161b;--card:#2b1c22;--line:#684736;--accent:#efc76e;--text:#faeee0;--muted:#c7aa96}
+.mobile-app :is(.data-heading h1,.service-cards h2,.app-settings h2,.background-push h2,.purchase-history h2,.logout-card h2),.data-modal>header h2,.pair-card h2,.pokeball-opening>strong{
+ font-family:TrainerHeadings,system-ui,sans-serif;font-weight:400;letter-spacing:.25px;line-height:1.2;
+ background:linear-gradient(#fff3b2 4%,#ffe58b 38%,#ffca53 70%,#f2a122);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #6c3c16);text-wrap:balance;
+}
+.mobile-app .data-heading h1{font-size:clamp(29px,7vw,37px)}
+.mobile-app :is(.trainer-card,.shop-item,.capture-card,.pvp-accounts>article,.app-settings,.background-push,.service-cards>button,.logout-card,.notice-list>article){background:linear-gradient(145deg,#34232a,#25191e);border-color:#79543d;border-radius:16px}
+.mobile-app .data-heading{padding-bottom:16px;border-bottom:1px solid #68473680}
+.mobile-app .eyebrow{color:#efc76e;letter-spacing:1.8px;font-size:9px}
+.mobile-app .trainer-card{position:relative;overflow:hidden}
+.mobile-app .trainer-card:before{content:'';position:absolute;inset:0 15px auto;height:1px;background:linear-gradient(90deg,transparent,#f7d18770,transparent);pointer-events:none}
+.mobile-app .pokemon-stage{background:radial-gradient(ellipse,#e8b96225,transparent 68%)}
+.mobile-app .pokemon-sprite{filter:saturate(1.15) drop-shadow(0 5px 4px #0005);object-fit:contain}
+.mobile-app .trainer-card h3{color:#ffe1a0}
+.mobile-app .session-totals{background:#2b1c22;border-color:#79543d}
+.mobile-app .session-totals b{color:#ffe1a0;font-variant-numeric:tabular-nums}
+.mobile-app .bottom-nav{background:#25191ef5;border-top-color:#79543d;box-shadow:0 -5px 20px #160f1320}
+.mobile-app .bottom-nav>button{transition:background-color .18s,color .18s,border-color .18s}
+.mobile-app .bottom-nav>button[aria-current=page]{background:linear-gradient(145deg,#674329,#38252d);color:#ffe1a0;border-color:#c49a56}
+.mobile-app .bottom-nav>button[aria-current=page]>svg{animation:trainer-nav-pop .28s ease-out}
+.mobile-app .primary,.data-modal .primary{background:linear-gradient(#ffe6a0,#efbc58);color:#392319;border-color:#ffe8b0;box-shadow:0 3px 0 #88602b}
+.mobile-app :is(select,input:not([type=checkbox])),.data-modal input:not([type=checkbox]){background:#21161b;border-color:#79543d;color:#faeee0}
+.mobile-app .filter-pills .active{background:#50372c;border-color:#c49a56;color:#ffe1a0}
+.data-modal{background:#25191e!important;border-color:#916747!important;border-radius:16px!important;animation:trainer-sheet-in .2s ease-out}
+.data-modal>header{background:linear-gradient(110deg,#50372c,#34232a)!important;border-color:#79543d!important}
+.data-modal>header h2{font-size:23px}
+.mobile-app .data-content{animation:trainer-page-in .25s ease-out}
+.mobile-app :is(.trainer-grid,.shop-grid,.capture-grid,.pvp-accounts)>*{animation:trainer-card-in .3s both}
+.mobile-app :is(.trainer-grid,.shop-grid,.capture-grid,.pvp-accounts)>:nth-child(2){animation-delay:45ms}
+.mobile-app :is(.trainer-grid,.shop-grid,.capture-grid,.pvp-accounts)>:nth-child(3){animation-delay:90ms}
+.mobile-app :is(.trainer-grid,.shop-grid,.capture-grid,.pvp-accounts)>:nth-child(4){animation-delay:135ms}
+.mobile-app .notice-list>article{animation:trainer-page-in .22s both}
+.mobile-app .hp-track>i{transition:width .65s ease}
+.mobile-app .game-currency,.data-modal .game-currency{display:inline-block;width:20px;height:20px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;flex:none;filter:drop-shadow(0 2px 2px #0005)}
+.mobile-app .wallet>.game-currency{width:32px;height:32px}
+.mobile-app .shop-buy:active,.mobile-app .primary:active,.data-modal .primary:active{filter:brightness(1.08)}
+.mobile-app .card-gains dd,.data-modal dd{font-variant-numeric:tabular-nums}
+.data-modal .purchase-receipt>svg{animation:trainer-nav-pop .4s ease-out}
+@keyframes trainer-page-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes trainer-card-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes trainer-sheet-in{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes trainer-nav-pop{0%{transform:scale(.85)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.mobile-app *,.data-modal,.data-modal *{animation:none!important;transition:none!important}}
+[data-animations=off] *{animation:none!important;transition:none!important}
