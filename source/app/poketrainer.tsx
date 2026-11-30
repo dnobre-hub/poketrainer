@@ -6,6 +6,7 @@ import InstallGate from './install-gate';
 import MobileDashboard from './mobile-dashboard';
 import {bytes,derive,hash,open,randomId,randomToken,readDevice,saveDevice,seal} from '../lib/mobile-crypto.mjs';
 import {apiRoot,pairingLink} from '../lib/app-runtime.mjs';
+import {sale,clock} from '../lib/notice-format.mjs';
 import {defaults} from './mobile-types';
 import type {Device,Notice,Preferences,Snapshot} from './mobile-types';
 import './mobile-dashboard.css';
@@ -26,7 +27,7 @@ export default function PokeTrainer(){
  useEffect(()=>{const timer=setTimeout(()=>setOpening(false),1600),update=()=>setInternet(navigator.onLine);update();window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{clearTimeout(timer);window.removeEventListener('online',update);window.removeEventListener('offline',update)}},[]);
  const [updateAvailable,setUpdateAvailable]=useState(false);
  useEffect(()=>{
-  const build='v2-mobile-20261130-r11';let checking=false;
+  const build='v2-mobile-20261130-r12';let checking=false;
   const check=async()=>{if(checking||!navigator.onLine)return;checking=true;try{const response=await fetch(new URL('./app-version.json',location.href),{cache:'no-store'});if(response.ok){const release=await response.json() as {build?:string};if(release.build&&release.build!==build)setUpdateAvailable(true)}}catch{}finally{checking=false}};
   const update=async()=>{if(pending.current.size||sending.current){setError('Aguarde a confirmação da compra ou ação antes de atualizar.');return}try{const registration=await navigator.serviceWorker?.getRegistration();await registration?.update()}catch{}const url=new URL(location.href);url.searchParams.set('ptupdate',String(Date.now()));location.replace(url.href)};
   const visible=()=>{if(!document.hidden)void check()};void check();window.addEventListener('pt:check-update',update);document.addEventListener('visibilitychange',visible);return()=>{window.removeEventListener('pt:check-update',update);document.removeEventListener('visibilitychange',visible)};
@@ -71,7 +72,7 @@ export default function PokeTrainer(){
     if(response.packet&&response.packet.seq>seqSeen.current){
      const next=await open(device.key,device.room,'pc',response.packet) as Snapshot;if(!live)return;seqSeen.current=response.packet.seq;setSnapshot(next);setReceivedAt(Date.now());
      for(const result of next.results||[]){const waiting=pending.current.get(result.id);if(waiting){pending.current.delete(result.id);clearTimeout(waiting.timer);waiting.resolve(result)}}
-     for(const event of next.events||[]){if(seenEvents.current.has(event.id))continue;seenEvents.current.add(event.id);const show=event.kind==='shiny-seen'?prefs.current.shinySeen:event.kind==='shiny-captured'?prefs.current.shinyCaught:prefs.current.rareDrops;if(show&&next.at-event.at<30000&&next.at>=event.at){setToasts(s=>[...s,{...event,shownAt:Date.now()}].slice(-3));if(prefs.current.vibrate)navigator.vibrate?.(80)}}
+     for(const event of next.events||[]){if(seenEvents.current.has(event.id))continue;seenEvents.current.add(event.id);const show=event.kind==='market-sale'?prefs.current.marketSales:event.kind==='shiny-seen'?prefs.current.shinySeen:event.kind==='shiny-captured'?prefs.current.shinyCaught:prefs.current.rareDrops;if(show&&next.at-event.at<30000&&next.at>=event.at){setToasts(s=>[...s,{...event,shownAt:Date.now()}].slice(-3));if(prefs.current.vibrate)navigator.vibrate?.(80)}}
      if(seenEvents.current.size>500)seenEvents.current=new Set((next.events||[]).map(e=>e.id));
     }
     failures=0;setError(s=>s.startsWith('Reconectando')?'':s);
@@ -129,6 +130,6 @@ export default function PokeTrainer(){
   <header className="topbar"><img src="./icon.svg" alt=""/><strong>Poke<span>Trainer</span></strong><span className={'connection '+(online?'good':'')}>{online?<Wifi size={14}/>:<WifiOff size={14}/>} {device?(online?'PC conectado':'Aguardando PC'):'Conecte seu time'}</span></header>
   {!device?<section className="pair-card"><span className="eyebrow"><ShieldCheck size={15}/> CONTAS PROTEGIDAS</span><h2>{invite?'Conecte seu computador':'Seu time está te esperando.'}</h2><p>{invite?'Digite o código do PC. Depois confira as contas e autorize este aparelho no computador.':'Conecte suas contas: escaneie o QR Code do PC e coloque o código de pareamento.'}</p>{invite?<form onSubmit={pair}><label htmlFor="code">Código do computador</label><input id="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,''))} placeholder="0000 0000" required/><button disabled={pairing||code.length!==8} className="primary">{pairing?'Conectando…':'Confirmar código'}<ArrowUpRight size={18}/></button></form>:<QrReader onRead={readQr}/>}<small>O PC permanece ligado e conectado. Seus logins continuam nele.</small></section>:!approved?<section className="pair-card"><ShieldCheck size={32}/><h1>Confira sua equipe</h1><p>Autorize o aparelho no computador e confirme as contas abaixo.</p><div className="confirm-accounts">{snapshot?.accounts?.map(a=><div key={a.id}><b>C{a.id} · {a.nick}</b><small>{a.pokemon||'Aguardando jogo'}</small></div>)}</div><button className="primary" disabled={confirming||!snapshot?.accounts.length||snapshot.accounts.some(a=>!a.nick)||!online} onClick={confirmAccounts}>{confirming?'Confirmando…':'Confirmar estas contas'}</button></section>:<MobileDashboard snapshot={snapshot} online={online} receivedAt={receivedAt} preferences={preferences} onPreferences={savePreferences} action={action} onLogout={logout} push={{supported:pushSupported,enabled:pushEnabled,busy:pushBusy,message:pushMessage,onEnable:enablePush,onDisable:disablePush,onTest:testPush}}/>}
   {(error||info)&&(!approved||error)&&<div role="status" className={'status '+(error?'error':'')}>{error||info}</div>}
-  <aside className="toast-stack" aria-live="polite">{toasts.map(event=><div key={event.id}><span>{event.kind.startsWith('shiny')?'✨':'🎒'}</span><div><b>{event.title}</b><small>Conta {event.accountId} · agora</small></div></div>)}</aside>
+  <aside className="toast-stack" aria-live="polite">{toasts.map(event=><div key={event.id}><span>{event.kind==='market-sale'?<img className="game-currency" src={`./currency/${event.currency==='gems'?'gem':'gold'}.png`} alt=""/>:event.kind.startsWith('shiny')?'✨':'🎒'}</span><div><b>{event.title}</b>{event.kind==='market-sale'&&<b>{sale(event)}</b>}<small>Conta {event.accountId} · {clock(event.soldAt||event.at)}</small></div></div>)}</aside>
  </main>;
 }

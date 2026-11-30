@@ -43,3 +43,5 @@
 @keyframes trainer-nav-pop{0%{transform:scale(.85)}60%{transform:scale(1.1)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.mobile-app *,.data-modal,.data-modal *{animation:none!important;transition:none!important}}
 [data-animations=off] *{animation:none!important;transition:none!important}
+
+.mobile-app .sale-amount{display:flex;align-items:center;gap:6px;color:#ffe1a0;font-size:18px;font-variant-numeric:tabular-nums;margin:6px 0}.notice-list>article.market-sale{border-color:#bd9957}.mobile-app .toast-stack .game-currency{width:28px;height:28px;object-fit:contain}.mobile-app .notice-list time{display:block;font-variant-numeric:tabular-nums}
