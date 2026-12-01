@@ -10,6 +10,7 @@ importScripts('./notice-format.js');
   const device=await read('connection');if(!device||payload.room!==device.room||payload.deviceId!==device.id||!/^[a-f0-9]{64}$/.test(payload.eventId||''))return;
   const p=payload.packet;if(!p||p.v!==1||!Number.isSafeInteger(p.seq)||p.seq<1||!/^[-\w]{16}$/.test(p.iv||'')||typeof p.ct!=='string'||p.ct.length>2500)return;
   let notice;try{const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:decode(p.iv),additionalData:text.encode(`PokeTrainer|1|${device.room}|push:${device.id}|${p.seq}`),tagLength:128},device.key,decode(p.ct));notice=JSON.parse(new TextDecoder().decode(plain))}catch{return}
+  if(notice.marketSale===true&&notice.kind==='item')notice={...notice,kind:'market-sale',title:notice.shortTitle||notice.title};
   if(notice.id!==payload.eventId||!Number.isInteger(notice.accountId)||notice.accountId<1||notice.accountId>4||typeof notice.nick!=='string'||typeof notice.title!=='string'||!['item','shiny-seen','shiny-captured','market-sale','test'].includes(notice.kind))return;
   const prefs=await read('notification-preferences'),field=notice.kind==='market-sale'?'marketSales':notice.kind==='item'?'rareDrops':notice.kind==='shiny-seen'?'shinySeen':'shinyCaught';if(notice.kind!=='test'&&prefs?.[field]===false)return;
   const seen=(await read('push-seen'))||[];if(seen.includes(notice.id))return;

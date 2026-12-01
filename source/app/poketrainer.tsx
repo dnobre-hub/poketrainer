@@ -27,7 +27,7 @@ export default function PokeTrainer(){
  useEffect(()=>{const timer=setTimeout(()=>setOpening(false),1600),update=()=>setInternet(navigator.onLine);update();window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{clearTimeout(timer);window.removeEventListener('online',update);window.removeEventListener('offline',update)}},[]);
  const [updateAvailable,setUpdateAvailable]=useState(false);
  useEffect(()=>{
-  const build='v2-mobile-20261130-r12';let checking=false;
+  const build='v2-mobile-20261201-r13';let checking=false;
   const check=async()=>{if(checking||!navigator.onLine)return;checking=true;try{const response=await fetch(new URL('./app-version.json',location.href),{cache:'no-store'});if(response.ok){const release=await response.json() as {build?:string};if(release.build&&release.build!==build)setUpdateAvailable(true)}}catch{}finally{checking=false}};
   const update=async()=>{if(pending.current.size||sending.current){setError('Aguarde a confirmação da compra ou ação antes de atualizar.');return}try{const registration=await navigator.serviceWorker?.getRegistration();await registration?.update()}catch{}const url=new URL(location.href);url.searchParams.set('ptupdate',String(Date.now()));location.replace(url.href)};
   const visible=()=>{if(!document.hidden)void check()};void check();window.addEventListener('pt:check-update',update);document.addEventListener('visibilitychange',visible);return()=>{window.removeEventListener('pt:check-update',update);document.removeEventListener('visibilitychange',visible)};
