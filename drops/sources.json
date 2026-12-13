@@ -1,0 +1,52 @@
+[
+  {
+    "id": 59194,
+    "source": "https://pokeidle.io/img/itens/zmove/fragmento.png",
+    "file": "./drops/i59194.png"
+  },
+  {
+    "id": 70000,
+    "source": "https://pokeidle.io/assets/site/assets/items/bronze_boss_token.png",
+    "file": "./drops/i70000.png"
+  },
+  {
+    "id": 70011,
+    "source": "https://pokeidle.io/img/itens/fragmento-chave.png",
+    "file": "./drops/i70011.png"
+  },
+  {
+    "id": 70013,
+    "source": "https://pokeidle.io/img/itens/fragmento-bicicleta.png",
+    "file": "./drops/i70013.png"
+  },
+  {
+    "id": 70015,
+    "source": "https://pokeidle.io/img/itens/fragmento-mega-shiny.png",
+    "file": "./drops/i70015.png"
+  },
+  {
+    "id": 70017,
+    "source": "https://pokeidle.io/img/itens/fragmento-ovo-shiny.png",
+    "file": "./drops/i70017.png"
+  },
+  {
+    "id": 70018,
+    "source": "https://pokeidle.io/img/itens/rare-bone.png",
+    "file": "./drops/i70018.png"
+  },
+  {
+    "id": 70012,
+    "source": "https://pokeidle.io/img/itens/fragmento-shiny-stone.png",
+    "file": "./drops/i70012.png"
+  },
+  {
+    "id": 70014,
+    "source": "https://pokeidle.io/img/itens/fragmento-mega.png",
+    "file": "./drops/i70014.png"
+  },
+  {
+    "id": 40530,
+    "source": "https://pokeidle.io/img/itens/zmove/aoe-peca.png",
+    "file": "./drops/i40530.png"
+  }
+]

@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {ArrowUpRight,ShieldCheck,Wifi,WifiOff} from 'lucide-react';
 import QrReader from './qr-reader';
 import InstallGate from './install-gate';
-import MobileDashboard from './mobile-dashboard';
+import MobileDashboard,{DropArt} from './mobile-dashboard';
 import {bytes,derive,hash,open,randomId,randomToken,readDevice,saveDevice,seal} from '../lib/mobile-crypto.mjs';
 import {apiRoot,pairingLink} from '../lib/app-runtime.mjs';
 import {sale,clock} from '../lib/notice-format.mjs';
@@ -11,6 +11,9 @@ import {defaults} from './mobile-types';
 import type {Device,Notice,Preferences,Snapshot} from './mobile-types';
 import './mobile-dashboard.css';
 import './mobile-polish.css';
+import './mobile-refinement.css';
+import {APP_BUILD,APP_REVISION,activateAppUpdate} from '../lib/mobile-build.mjs';
+import {describeDrop,dropTitle} from '../lib/drop-catalog.mjs';
 import {blockAppZoom} from '../lib/mobile-display.mjs';
 
 export type Reply={id:string,ok:boolean,detail:string,data?:{quote?:any,accountId?:number,state?:string,orderId?:string}};
@@ -25,16 +28,30 @@ export default function PokeTrainer(){
  const [device,setDevice]=useState<Device|null>(null),[ready,setReady]=useState(false),[invite,setInvite]=useState<any>(null),[code,setCode]=useState(''),[snapshot,setSnapshot]=useState<Snapshot|null>(null),[approved,setApproved]=useState(false),[online,setOnline]=useState(false),[error,setError]=useState(''),[info,setInfo]=useState(''),[pairing,setPairing]=useState(false),[confirming,setConfirming]=useState(false),[standalone,setStandalone]=useState(false),[installStep,setInstallStep]=useState<'idle'|'accepted'|'dismissed'|'manual'>('idle'),[preferences,setPreferences]=useState<Preferences>(defaults),[toasts,setToasts]=useState<(Notice&{shownAt:number})[]>([]),[receivedAt,setReceivedAt]=useState(0);
  const [opening,setOpening]=useState(true),[internet,setInternet]=useState(true);
  useEffect(()=>{const timer=setTimeout(()=>setOpening(false),1600),update=()=>setInternet(navigator.onLine);update();window.addEventListener('online',update);window.addEventListener('offline',update);return()=>{clearTimeout(timer);window.removeEventListener('online',update);window.removeEventListener('offline',update)}},[]);
- const [updateAvailable,setUpdateAvailable]=useState(false);
+ const [updateAvailable,setUpdateAvailable]=useState(false),[updateBusy,setUpdateBusy]=useState(false),[updateMessage,setUpdateMessage]=useState('');
  useEffect(()=>{
-  const build='v2-mobile-20261201-r13';let checking=false;
-  const check=async()=>{if(checking||!navigator.onLine)return;checking=true;try{const response=await fetch(new URL('./app-version.json',location.href),{cache:'no-store'});if(response.ok){const release=await response.json() as {build?:string};if(release.build&&release.build!==build)setUpdateAvailable(true)}}catch{}finally{checking=false}};
-  const update=async()=>{if(pending.current.size||sending.current){setError('Aguarde a confirmação da compra ou ação antes de atualizar.');return}try{const registration=await navigator.serviceWorker?.getRegistration();await registration?.update()}catch{}const url=new URL(location.href);url.searchParams.set('ptupdate',String(Date.now()));location.replace(url.href)};
+  let checking=false,updating=false;
+  const latest=async()=>{const response=await fetch(new URL('./app-version.json?check='+Date.now(),location.href),{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!response.ok)throw Error('Não foi possível verificar a atualização.');return response.json()};
+  const check=async()=>{if(checking||!navigator.onLine)return;checking=true;try{const release=await latest();setUpdateAvailable(!!release.build&&release.build!==APP_BUILD)}catch{}finally{checking=false}};
+  const update=async()=>{
+   if(updating)return;
+   if(pending.current.size||sending.current){setError('Aguarde a confirmação da compra ou ação antes de atualizar.');return}
+   if(!navigator.onLine){setUpdateMessage('Conecte à internet para atualizar.');return}
+   updating=true;setUpdateBusy(true);setUpdateMessage('Verificando a versão mais recente…');
+   try{
+    const release=await latest();
+    if(release.build===APP_BUILD){setUpdateAvailable(false);setUpdateMessage('Seu aplicativo está atualizado. Revisão '+APP_REVISION+'.');return}
+    if(typeof release.build!=='string'||!/^v2-mobile-\d{8}-r\d+$/.test(release.build))throw Error('A versão publicada não é válida. Tente novamente.');
+    setUpdateMessage('Baixando a atualização. Seu pareamento será mantido.');
+    const registration=await navigator.serviceWorker?.getRegistration();await activateAppUpdate(registration);
+    const url=new URL(location.href);url.searchParams.set('ptupdate',release.build);location.replace(url.href);
+   }catch(e){setUpdateMessage((e as Error).message||'Não foi possível atualizar. Tente novamente.')}finally{updating=false;setUpdateBusy(false)}
+  };
   const visible=()=>{if(!document.hidden)void check()};void check();window.addEventListener('pt:check-update',update);document.addEventListener('visibilitychange',visible);return()=>{window.removeEventListener('pt:check-update',update);document.removeEventListener('visibilitychange',visible)};
  },[]);
  const [pushEnabled,setPushEnabled]=useState(false),[pushBusy,setPushBusy]=useState(false),[pushMessage,setPushMessage]=useState('');
  const pushSupported=typeof window!=='undefined'&&'Notification' in window&&'PushManager' in window&&'serviceWorker' in navigator;
- const current=useRef<Device|null>(null),prefs=useRef(preferences),install=useRef<any>(null),seqSeen=useRef(0),seenEvents=useRef(new Set<string>()),pending=useRef(new Map<string,Pending>()),sending=useRef(false);
+ const current=useRef<Device|null>(null),prefs=useRef(preferences),install=useRef<any>(null),seqSeen=useRef(0),seenEvents=useRef(new Set<string>()),lastReadRefresh=useRef(0),readRefreshBusy=useRef(false),pending=useRef(new Map<string,Pending>()),sending=useRef(false);
  useEffect(()=>{prefs.current=preferences},[preferences]);
  useEffect(()=>{
   let live=true;setPreferences(loadPreferences());
@@ -42,7 +59,7 @@ export default function PokeTrainer(){
    let inv=pairingLink(location.href,location);if(inv){localStorage.setItem('pt-invitation',JSON.stringify(inv));history.replaceState(null,'',location.pathname)}else try{inv=JSON.parse(localStorage.getItem('pt-invitation')||'null')}catch{}
    const d=await readDevice() as Device|null;if(live){current.current=d;setDevice(d);setInvite(inv);setReady(true)}
   }catch{if(live){setError('Permita o armazenamento deste site para salvar o pareamento.');setReady(true)}}})();
-  navigator.serviceWorker?.register('./sw.js').catch(()=>{});
+  navigator.serviceWorker?.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
   const prompt=(event:Event)=>{event.preventDefault();install.current=event};window.addEventListener('beforeinstallprompt',prompt);
   return()=>{live=false;window.removeEventListener('beforeinstallprompt',prompt);for(const p of pending.current.values()){clearTimeout(p.timer);p.reject(Error('Conexão encerrada.'))}pending.current.clear()};
  },[]);
@@ -58,9 +75,15 @@ export default function PokeTrainer(){
   // Attach a handler immediately: a lost HTTP response may still correspond to a queued action.
   void answer.catch(()=>{});
   const timer=setTimeout(()=>{pending.current.delete(id);reject(Error('Sem confirmação do PC. Confira o pedido antes de repetir a ação.'))},70000);pending.current.set(id,{resolve,reject,timer});
-  try{d.sequence++;await saveDevice(d);const packet=await seal(d.key,d.room,'device:'+d.id,d.sequence,{id,kind,...extra,at:Date.now()});await api(`device/${d.room}/command`,{packet},d);setError('')}
+  try{const sequence=++d.sequence;await saveDevice(d);const packet=await seal(d.key,d.room,'device:'+d.id,sequence,{id,kind,...extra,at:Date.now()});await api(`device/${d.room}/command`,{packet},d);setError('')}
   catch(e){pending.current.delete(id);clearTimeout(timer);reject(e as Error)}finally{sending.current=false}
   return answer;
+ }
+ async function refreshLegacyTelemetry(next:Snapshot,authorized:boolean){
+  const d=current.current;
+  if(!d||!authorized||document.hidden||prefs.current.dataSaver||sending.current||pending.current.size||readRefreshBusy.current||Date.now()-lastReadRefresh.current<1500||(next.telemetryIntervalMs||0)>0)return;
+  lastReadRefresh.current=Date.now();readRefreshBusy.current=true;
+  try{const sequence=++d.sequence;await saveDevice(d);const packet=await seal(d.key,d.room,'device:'+d.id,sequence,{id:randomId(),kind:'refresh',at:Date.now()});await api(`device/${d.room}/command`,{packet},d)}catch{}finally{readRefreshBusy.current=false}
  }
  useEffect(()=>{
   if(!standalone||!device)return;let live=true,timer:ReturnType<typeof setTimeout>,inFlight=false,failures=0;
@@ -70,17 +93,19 @@ export default function PokeTrainer(){
     const response=await api(`device/${device.room}/snapshot`,undefined,device);if(!live)return;
     setOnline(response.pcSeen>response.serverNow-45000);setApproved(response.approved===true);
     if(response.packet&&response.packet.seq>seqSeen.current){
-     const next=await open(device.key,device.room,'pc',response.packet) as Snapshot;if(!live)return;seqSeen.current=response.packet.seq;setSnapshot(next);setReceivedAt(Date.now());
+     const next=await open(device.key,device.room,'pc',response.packet) as Snapshot;if(!live)return;seqSeen.current=response.packet.seq;setSnapshot(next);setReceivedAt(Date.now());void refreshLegacyTelemetry(next,response.approved===true);
      for(const result of next.results||[]){const waiting=pending.current.get(result.id);if(waiting){pending.current.delete(result.id);clearTimeout(waiting.timer);waiting.resolve(result)}}
-     for(const event of next.events||[]){if(seenEvents.current.has(event.id))continue;seenEvents.current.add(event.id);const show=event.kind==='market-sale'?prefs.current.marketSales:event.kind==='shiny-seen'?prefs.current.shinySeen:event.kind==='shiny-captured'?prefs.current.shinyCaught:prefs.current.rareDrops;if(show&&next.at-event.at<30000&&next.at>=event.at){setToasts(s=>[...s,{...event,shownAt:Date.now()}].slice(-3));if(prefs.current.vibrate)navigator.vibrate?.(80)}}
-     if(seenEvents.current.size>500)seenEvents.current=new Set((next.events||[]).map(e=>e.id));
+     for(const event of next.events||[]){const eventKey=await hash(device.room+':'+event.id);if(seenEvents.current.has(eventKey))continue;seenEvents.current.add(eventKey);const show=event.kind==='market-sale'?prefs.current.marketSales:event.kind==='shiny-seen'?prefs.current.shinySeen:event.kind==='shiny-captured'?prefs.current.shinyCaught:prefs.current.rareDrops;if(show&&next.at-event.at<120000&&next.at>=event.at){setToasts(s=>[...s,{...event,shownAt:Date.now()}].slice(-3));if(prefs.current.vibrate)navigator.vibrate?.(80)}}
+     if(seenEvents.current.size>1000)seenEvents.current=new Set(await Promise.all((next.events||[]).map(e=>hash(device.room+':'+e.id))));
     }
     failures=0;setError(s=>s.startsWith('Reconectando')?'':s);
    }catch(e){if(live){setOnline(false);setError('Reconectando. '+(e as Error).message);failures++}}
-   finally{inFlight=false;if(live)timer=setTimeout(poll,document.hidden?20000:Math.min(30000,(prefs.current.dataSaver?12000:4000)*Math.max(1,failures)))}
+   finally{inFlight=false;if(live)timer=setTimeout(poll,document.hidden?30000:Math.min(30000,(prefs.current.dataSaver?5000:1000)*Math.max(1,failures)))}
   };
-  void poll();const visible=()=>{if(!document.hidden)void poll()};document.addEventListener('visibilitychange',visible);
-  return()=>{live=false;clearTimeout(timer);document.removeEventListener('visibilitychange',visible)};
+  void poll();const visible=()=>{if(!document.hidden)void poll()};
+  const pushed=(event:MessageEvent)=>{if(event.data?.type!=='pt:push-received')return;const notice=event.data.notice;if(!notice||typeof notice.id!=='string'||!/^[a-f0-9]{64}$/.test(notice.id)||!['item','market-sale','shiny-seen','shiny-captured'].includes(notice.kind))return;if(!seenEvents.current.has(notice.id)){seenEvents.current.add(notice.id);const show=notice.kind==='market-sale'?prefs.current.marketSales:notice.kind==='shiny-seen'?prefs.current.shinySeen:notice.kind==='shiny-captured'?prefs.current.shinyCaught:prefs.current.rareDrops;if(show&&!document.hidden&&Date.now()-notice.at<120000)setToasts(s=>[...s,{...notice,shownAt:Date.now()}].slice(-3))}if(!document.hidden)void poll()};
+  document.addEventListener('visibilitychange',visible);navigator.serviceWorker?.addEventListener('message',pushed);
+  return()=>{live=false;clearTimeout(timer);document.removeEventListener('visibilitychange',visible);navigator.serviceWorker?.removeEventListener('message',pushed)};
  },[device,standalone]);
  useEffect(()=>{const t=setInterval(()=>setToasts(s=>s.filter(event=>event.shownAt>Date.now()-6500)),1000);return()=>clearInterval(t)},[]);
  useEffect(()=>{if(!standalone||!approved||!device||!pushSupported)return;let live=true;void api(`device/${device.room}/push`,undefined,device).then(r=>{if(live)setPushEnabled(r.enabled&&Notification.permission==='granted')}).catch(()=>{});return()=>{live=false}},[device,approved,standalone,pushSupported]);
@@ -126,10 +151,10 @@ export default function PokeTrainer(){
  if(!ready)return <main><header className="topbar"><img src="./icon.svg" alt=""/><strong>Poke<span>Trainer</span></strong></header><p className="startup-status" role="status">Preparando PokeTrainer…</p></main>;
  if(!standalone)return <InstallGate onInstall={doInstall} step={installStep} hasInvite={!!invite} hasDevice={!!device}/>;
  return <main className="mobile-app" data-animations={preferences.animations?'on':'off'}>
-  {updateAvailable&&<div className="connection-notice" role="status">Nova atualização disponível. <button className="primary" onClick={()=>dispatchEvent(new Event('pt:check-update'))}>Atualizar aplicativo</button></div>}
+  {updateAvailable&&<div className="connection-notice" role="status"><span>Nova atualização disponível.</span><button className="primary" disabled={updateBusy} onClick={()=>dispatchEvent(new Event('pt:check-update'))}>{updateBusy?'Atualizando…':'Atualizar aplicativo'}</button>{updateMessage&&<small>{updateMessage}</small>}</div>}
   <header className="topbar"><img src="./icon.svg" alt=""/><strong>Poke<span>Trainer</span></strong><span className={'connection '+(online?'good':'')}>{online?<Wifi size={14}/>:<WifiOff size={14}/>} {device?(online?'PC conectado':'Aguardando PC'):'Conecte seu time'}</span></header>
-  {!device?<section className="pair-card"><span className="eyebrow"><ShieldCheck size={15}/> CONTAS PROTEGIDAS</span><h2>{invite?'Conecte seu computador':'Seu time está te esperando.'}</h2><p>{invite?'Digite o código do PC. Depois confira as contas e autorize este aparelho no computador.':'Conecte suas contas: escaneie o QR Code do PC e coloque o código de pareamento.'}</p>{invite?<form onSubmit={pair}><label htmlFor="code">Código do computador</label><input id="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,''))} placeholder="0000 0000" required/><button disabled={pairing||code.length!==8} className="primary">{pairing?'Conectando…':'Confirmar código'}<ArrowUpRight size={18}/></button></form>:<QrReader onRead={readQr}/>}<small>O PC permanece ligado e conectado. Seus logins continuam nele.</small></section>:!approved?<section className="pair-card"><ShieldCheck size={32}/><h1>Confira sua equipe</h1><p>Autorize o aparelho no computador e confirme as contas abaixo.</p><div className="confirm-accounts">{snapshot?.accounts?.map(a=><div key={a.id}><b>C{a.id} · {a.nick}</b><small>{a.pokemon||'Aguardando jogo'}</small></div>)}</div><button className="primary" disabled={confirming||!snapshot?.accounts.length||snapshot.accounts.some(a=>!a.nick)||!online} onClick={confirmAccounts}>{confirming?'Confirmando…':'Confirmar estas contas'}</button></section>:<MobileDashboard snapshot={snapshot} online={online} receivedAt={receivedAt} preferences={preferences} onPreferences={savePreferences} action={action} onLogout={logout} push={{supported:pushSupported,enabled:pushEnabled,busy:pushBusy,message:pushMessage,onEnable:enablePush,onDisable:disablePush,onTest:testPush}}/>}
+  {!device?<section className="pair-card"><span className="eyebrow"><ShieldCheck size={15}/> CONTAS PROTEGIDAS</span><h2>{invite?'Conecte seu computador':'Seu time está te esperando.'}</h2><p>{invite?'Digite o código do PC. Depois confira as contas e autorize este aparelho no computador.':'Conecte suas contas: escaneie o QR Code do PC e coloque o código de pareamento.'}</p>{invite?<form onSubmit={pair}><label htmlFor="code">Código do computador</label><input id="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} value={code} onChange={event=>setCode(event.target.value.replace(/\D/g,''))} placeholder="0000 0000" required/><button disabled={pairing||code.length!==8} className="primary">{pairing?'Conectando…':'Confirmar código'}<ArrowUpRight size={18}/></button></form>:<QrReader onRead={readQr}/>}<small>O PC permanece ligado e conectado. Seus logins continuam nele.</small></section>:!approved?<section className="pair-card"><ShieldCheck size={32}/><h1>Confira sua equipe</h1><p>Autorize o aparelho no computador e confirme as contas abaixo.</p><div className="confirm-accounts">{snapshot?.accounts?.map(a=><div key={a.id}><b>C{a.id} · {a.nick}</b><small>{a.pokemon||'Aguardando jogo'}</small></div>)}</div><button className="primary" disabled={confirming||!snapshot?.accounts.length||snapshot.accounts.some(a=>!a.nick)||!online} onClick={confirmAccounts}>{confirming?'Confirmando…':'Confirmar estas contas'}</button></section>:<MobileDashboard snapshot={snapshot} online={online} receivedAt={receivedAt} preferences={preferences} onPreferences={savePreferences} action={action} onLogout={logout} update={{busy:updateBusy,message:updateMessage}} push={{supported:pushSupported,enabled:pushEnabled,busy:pushBusy,message:pushMessage,onEnable:enablePush,onDisable:disablePush,onTest:testPush}}/>}
   {(error||info)&&(!approved||error)&&<div role="status" className={'status '+(error?'error':'')}>{error||info}</div>}
-  <aside className="toast-stack" aria-live="polite">{toasts.map(event=><div key={event.id}><span>{event.kind==='market-sale'?<img className="game-currency" src={`./currency/${event.currency==='gems'?'gem':'gold'}.png`} alt=""/>:event.kind.startsWith('shiny')?'✨':'🎒'}</span><div><b>{event.title}</b>{event.kind==='market-sale'&&<b>{sale(event)}</b>}<small>Conta {event.accountId} · {clock(event.soldAt||event.at)}</small></div></div>)}</aside>
+  <aside className="toast-stack" aria-live="polite">{toasts.map(event=><div key={event.id}><span>{event.kind==='market-sale'?<img className="game-currency" src={`./currency/${event.currency==='gems'?'gem':'gold'}.png`} alt=""/>:event.kind==='item'?<DropArt item={event}/>:event.kind.startsWith('shiny')?'✨':'🎒'}</span><div><b>{event.kind==='item'?dropTitle(event):event.title}</b>{event.kind==='market-sale'&&<b>{sale(event)}</b>}<small>Conta {event.accountId} · {clock(event.soldAt||event.at)}</small></div></div>)}</aside>
  </main>;
 }

@@ -1,0 +1,42 @@
+/* One surface per card; no rectangular layer behind rounded totals. */
+.mobile-app .session-totals{background:transparent!important;border:0!important;box-shadow:none!important;gap:8px;isolation:isolate}
+.mobile-app .session-totals>div{background:#2b1d23;border:1px solid #624b40;border-radius:14px;box-shadow:none;min-width:0;padding:12px 9px;flex-direction:column;gap:5px}
+.mobile-app .session-totals>div>span{display:block;min-width:0;font-size:10px;line-height:1.4}
+.mobile-app .session-totals b{font-size:clamp(16px,4.5vw,23px);line-height:1.3;font-variant-numeric:tabular-nums;letter-spacing:-.35px;overflow-wrap:anywhere}
+.mobile-app .data-content{display:flex;flex-direction:column;gap:18px;padding-bottom:24px;min-width:0}
+.mobile-app .data-heading{margin:24px 0 2px;min-width:0;padding-bottom:18px}
+.mobile-app .data-heading h1{font-size:clamp(27px,7vw,37px);line-height:1.15}
+.mobile-app .trainer-grid{gap:12px;align-items:stretch}
+.mobile-app .trainer-card{background:#2b1d23;border:1px solid #61483f;border-radius:19px;padding:12px;box-shadow:none;min-width:0}
+.mobile-app .trainer-card:before{display:none}
+.mobile-app .trainer-open>header{min-width:0;gap:5px}.mobile-app .trainer-open>header>b{font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mobile-app .pokemon-stage{height:112px;margin:8px -3px 3px;background:radial-gradient(ellipse,#e8b96215,transparent 68%)}
+.mobile-app .pokemon-stage .pokemon-sprite{width:114px;height:114px;object-fit:contain}
+.mobile-app .trainer-card h3{font-size:clamp(13px,3.7vw,18px);white-space:normal;line-height:1.25;min-height:32px;overflow-wrap:anywhere}
+.mobile-app .pokemon-level{line-height:1.6;font-size:9px!important}
+.mobile-app .hunt-status{gap:5px;min-height:40px}.mobile-app .hunt-status>small{overflow-wrap:anywhere;white-space:normal}
+.mobile-app .card-gains{gap:10px 7px;padding-top:12px;margin-top:10px}
+.mobile-app .card-gains>div:nth-child(-n+2){grid-column:1/-1;min-width:0}
+.mobile-app .card-gains dt{font-size:9px;line-height:1.4}
+.mobile-app .card-gains dd{font-size:13px;line-height:1.55;font-variant-numeric:tabular-nums;letter-spacing:-.3px;overflow-wrap:anywhere}
+.mobile-app .card-gains>div:nth-child(-n+2) dd{font-size:clamp(12px,3.5vw,17px);font-weight:800;white-space:normal}
+.mobile-app .finds{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;font-size:10px;margin-top:13px}
+.mobile-app .rare-status{line-height:1.5;min-height:30px;white-space:normal;align-items:center}
+.mobile-app .session-reset{margin-top:10px;min-height:34px}
+.mobile-app .app-settings,.mobile-app .background-push,.mobile-app .logout-card,.mobile-app .purchase-history{margin:0!important;display:flex;flex-direction:column;align-items:stretch;gap:13px;background:#2b1d23;border:1px solid #61483f;border-radius:19px;padding:20px 17px;box-shadow:none}
+.mobile-app .app-settings>h2,.mobile-app .background-push h2,.mobile-app .logout-card h2{margin:0!important;line-height:1.3}
+.mobile-app .app-settings>p,.mobile-app .app-settings>small{margin:0;line-height:1.7;overflow-wrap:anywhere}
+.mobile-app .app-settings>label{min-height:51px;gap:14px;padding:12px 0}.mobile-app .app-settings>label:first-of-type{border-top:0}
+.mobile-app .official-app-link{margin:0;overflow-wrap:anywhere;line-height:1.6}
+.mobile-app .app-settings>.primary{margin:2px 0;min-height:47px}
+.mobile-app .connection-notice{margin:16px 0 0;padding:15px;display:flex;flex-direction:column;gap:10px;line-height:1.6;background:#2b1d23;border-radius:16px}
+.mobile-app .connection-notice>.primary{width:100%;min-height:46px}
+.mobile-app .logout-card>button{margin-top:4px;min-height:46px}
+.mobile-app .drop-art,.data-modal .drop-art{width:32px;height:32px;object-fit:contain;image-rendering:pixelated;flex:none}
+.mobile-app .notice-list>article{gap:12px;padding:16px;background:#2b1d23;min-width:0}.mobile-app .notice-list>article>div{min-width:0;overflow-wrap:anywhere}
+.mobile-app .toast-stack>div>span{display:grid;place-items:center}.mobile-app .toast-stack .drop-art{width:30px;height:30px}
+.detail-drops>div{background:#2b1d23;gap:12px;line-height:1.6}.detail-drops>div>span{min-width:0;overflow-wrap:anywhere}
+.detail-stats dd{font-size:clamp(15px,4vw,21px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.mobile-app .bottom-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom));min-height:76px;border-radius:22px 22px 0 0}
+@media(max-width:359px){.mobile-app{padding-left:13px;padding-right:13px}.mobile-app .trainer-grid{gap:9px}.mobile-app .trainer-card{padding:10px}.mobile-app .card-gains dd{font-size:12px}.mobile-app .bottom-nav>button>span{font-size:8px}}
+@media(min-width:640px){.mobile-app .trainer-card{padding:19px}.mobile-app .pokemon-stage{height:145px}.mobile-app .pokemon-stage .pokemon-sprite{width:145px;height:145px}.mobile-app .card-gains>div:nth-child(-n+2) dd{font-size:20px}.mobile-app .session-totals>div{flex-direction:row;gap:10px}.mobile-app .trainer-card h3{min-height:25px}}
