@@ -40,3 +40,33 @@
 .mobile-app .bottom-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom));min-height:76px;border-radius:22px 22px 0 0}
 @media(max-width:359px){.mobile-app{padding-left:13px;padding-right:13px}.mobile-app .trainer-grid{gap:9px}.mobile-app .trainer-card{padding:10px}.mobile-app .card-gains dd{font-size:12px}.mobile-app .bottom-nav>button>span{font-size:8px}}
 @media(min-width:640px){.mobile-app .trainer-card{padding:19px}.mobile-app .pokemon-stage{height:145px}.mobile-app .pokemon-stage .pokemon-sprite{width:145px;height:145px}.mobile-app .card-gains>div:nth-child(-n+2) dd{font-size:20px}.mobile-app .session-totals>div{flex-direction:row;gap:10px}.mobile-app .trainer-card h3{min-height:25px}}
+
+/* One complete account per row, with wallet and two independent level bars. */
+.mobile-app .trainer-grid{grid-template-columns:minmax(0,1fr);gap:18px;width:100%;max-width:860px;margin-inline:auto}
+.mobile-app .trainer-card{padding:16px}
+.mobile-app .trainer-card .trainer-open{display:grid;grid-template-columns:108px minmax(0,1fr);grid-template-areas:"header header" "pokemon title" "pokemon level" "pokemon hp" "pokemon hunt" "wallet wallet" "experience experience" "gains gains" "finds finds" "drops drops";gap:9px 12px}
+.mobile-app .trainer-open>header{grid-area:header;padding-bottom:5px}.mobile-app .trainer-open>header>b{font-size:15px}
+.mobile-app .trainer-open>.pokemon-stage{grid-area:pokemon;height:128px;margin:0;align-self:center}.mobile-app .trainer-open>.pokemon-stage .pokemon-sprite{width:116px;height:116px}
+.mobile-app .trainer-open>h3{grid-area:title;min-height:0;font-size:21px;margin:8px 0 0;align-self:end}
+.mobile-app .trainer-open>.pokemon-level{grid-area:level;font-size:11px!important;line-height:1.5}
+.mobile-app .trainer-open>.hp-track{grid-area:hp;align-self:center}.mobile-app .trainer-open>.hunt-status{grid-area:hunt;min-height:0;font-size:11px;margin:0;line-height:1.5}
+.mobile-app .account-wallet{grid-area:wallet;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:4px}
+.mobile-app .account-wallet>div{display:flex;align-items:center;gap:9px;padding:12px 9px;background:#20151b;border:1px solid #503d36;border-radius:12px;min-width:0}
+.mobile-app .account-wallet .game-currency{width:25px;height:25px;flex:none}
+.mobile-app .account-wallet span{min-width:0;font-size:10px;color:#c7aa96;line-height:1.5}.mobile-app .account-wallet b{display:block;font-size:clamp(13px,4.1vw,20px);font-variant-numeric:tabular-nums;color:#ffe1a0;overflow-wrap:anywhere}.mobile-app .account-wallet>div:last-child b{color:#f2b1d7}
+.mobile-app .account-experience{grid-area:experience;display:flex;flex-direction:column;gap:15px;padding:15px 0 5px}
+.mobile-app .experience-label,.mobile-app .experience-values{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;line-height:1.5}
+.mobile-app .experience-label{font-size:11px;margin-bottom:6px}.mobile-app .experience-label>span{color:#c7aa96}
+.mobile-app .experience-track{height:10px;border-radius:8px;overflow:hidden;background:#160e13;border:1px solid #49352e}
+.mobile-app .experience-track>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#50ae89,#9ce6bf);transition:width 1s ease;position:relative;overflow:hidden}
+.mobile-app .experience-track>i:after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,#ffffff40,transparent);animation:xp-glint 3.5s ease-in-out infinite}
+.mobile-app .experience-row.trainer .experience-track>i{background:linear-gradient(90deg,#d29b44,#ffe29b)}
+.mobile-app .experience-values{margin-top:5px;font-size:9px;color:#bda497}.mobile-app .experience-values>strong{font-weight:600;color:#e4cfb5}
+.mobile-app .trainer-open>.card-gains{grid-area:gains;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:3px;padding-top:15px;gap:12px}
+.mobile-app .card-gains>div:nth-child(-n+2){grid-column:auto}.mobile-app .card-gains>div:nth-child(-n+2) dd{font-size:16px}
+.mobile-app .trainer-open>.finds{grid-area:finds;margin-top:4px;font-size:11px}.mobile-app .trainer-open>.rare-status{grid-area:drops;margin:0;padding-top:9px;font-size:11px;min-height:0}
+.mobile-app .session-reset{width:100%;margin-top:14px;min-height:39px}
+.mobile-app[data-animations=off] .experience-track>i{transition:none}.mobile-app[data-animations=off] .experience-track>i:after{animation:none;display:none}
+@keyframes xp-glint{0%,30%{transform:translateX(-100%)}80%,100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.mobile-app .experience-track>i{transition:none}.mobile-app .experience-track>i:after{animation:none;display:none}}
+@media(max-width:359px){.mobile-app .trainer-card{padding:13px}.mobile-app .trainer-card .trainer-open{grid-template-columns:90px minmax(0,1fr);column-gap:9px}.mobile-app .trainer-open>.pokemon-stage .pokemon-sprite{width:96px;height:96px}.mobile-app .trainer-open>h3{font-size:19px}.mobile-app .account-wallet b{font-size:14px}.mobile-app .account-wallet>div{gap:6px;padding:10px 7px}.mobile-app .account-wallet .game-currency{width:21px;height:21px}.mobile-app .card-gains>div:nth-child(-n+2) dd{font-size:14px}}
