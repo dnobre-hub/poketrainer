@@ -12,7 +12,7 @@ import type {Device,Notice,Preferences,Snapshot} from './mobile-types';
 import './mobile-dashboard.css';
 import './mobile-polish.css';
 import './mobile-refinement.css';
-import {APP_BUILD,APP_REVISION,activateAppUpdate} from '../lib/mobile-build.mjs';
+import {APP_BUILD,APP_REVISION,activateAppUpdate,isNewerBuild} from '../lib/mobile-build.mjs';
 import {describeDrop,dropTitle} from '../lib/drop-catalog.mjs';
 import {blockAppZoom} from '../lib/mobile-display.mjs';
 
@@ -32,7 +32,7 @@ export default function PokeTrainer(){
  useEffect(()=>{
   let checking=false,updating=false;
   const latest=async()=>{const response=await fetch(new URL('./app-version.json?check='+Date.now(),location.href),{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!response.ok)throw Error('Não foi possível verificar a atualização.');return response.json()};
-  const check=async()=>{if(checking||!navigator.onLine)return;checking=true;try{const release=await latest();setUpdateAvailable(!!release.build&&release.build!==APP_BUILD)}catch{}finally{checking=false}};
+  const check=async()=>{if(checking||!navigator.onLine)return;checking=true;try{const release=await latest();setUpdateAvailable(isNewerBuild(release.build))}catch{}finally{checking=false}};
   const update=async()=>{
    if(updating)return;
    if(pending.current.size||sending.current){setError('Aguarde a confirmação da compra ou ação antes de atualizar.');return}
@@ -40,7 +40,7 @@ export default function PokeTrainer(){
    updating=true;setUpdateBusy(true);setUpdateMessage('Verificando a versão mais recente…');
    try{
     const release=await latest();
-    if(release.build===APP_BUILD){setUpdateAvailable(false);setUpdateMessage('Seu aplicativo está atualizado. Revisão '+APP_REVISION+'.');return}
+    if(!isNewerBuild(release.build)&&typeof release.build==='string'&&/^v2-mobile-\d{8}-r\d+$/.test(release.build)){setUpdateAvailable(false);setUpdateMessage('Seu aplicativo está atualizado. Revisão '+APP_REVISION+'.');return}
     if(typeof release.build!=='string'||!/^v2-mobile-\d{8}-r\d+$/.test(release.build))throw Error('A versão publicada não é válida. Tente novamente.');
     setUpdateMessage('Baixando a atualização. Seu pareamento será mantido.');
     const registration=await navigator.serviceWorker?.getRegistration();await activateAppUpdate(registration);

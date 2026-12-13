@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {APP_BUILD,APP_REVISION,activateAppUpdate} from '../source/lib/mobile-build.mjs';
+import {APP_BUILD,APP_REVISION,activateAppUpdate,isNewerBuild} from '../source/lib/mobile-build.mjs';
 import {describeDrop,dropTitle} from '../source/lib/drop-catalog.mjs';
 import {metricFrame,sameSession} from '../source/lib/live-metrics.mjs';
 
 test('revision comes from the shipped build, not a separate stale UI constant',()=>{
  const release=JSON.parse(readFileSync('source/public/app-version.json','utf8'));
  assert.equal(APP_BUILD,release.build);assert.equal(APP_REVISION,15);
+ assert(!isNewerBuild('v2-mobile-20261210-r14'));assert(!isNewerBuild(APP_BUILD));
+ assert(isNewerBuild('v2-mobile-20261212-r16'));assert(!isNewerBuild('invalid'));
  assert.match(readFileSync('source/app/mobile-dashboard.tsx','utf8'),/Revisão \{APP_REVISION\}/);
 });
 test('update waits for activation, reports failure and never touches pairing storage',async()=>{
